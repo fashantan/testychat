@@ -23,7 +23,17 @@ const googleProvider = new firebase.auth.GoogleAuthProvider();
 function signInWithGoogle() {
     auth.signInWithPopup(googleProvider).catch(err => alert(err.message));
 }
+function signUp() {
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+    auth.createUserWithEmailAndPassword(email, password).catch(error => alert(error.message));
+}
 
+function signIn() {
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+    auth.signInWithEmailAndPassword(email, password).catch(error => alert(error.message));
+}
 function signOut() {
     // Set user as offline before signing out
     if(auth.currentUser) {
