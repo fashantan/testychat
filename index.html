@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pro Chat</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="auth-container">
+        <div class="auth-box">
+            <h2>Welcome to Pro Chat</h2>
+            <button onclick="signInWithGoogle()" class="google-btn">Sign in with Google</button>
+        </div>
+    </div>
+
+    <!-- Main Chat App -->
+    <div id="app-container" style="display: none;">
+        <!-- Sidebar -->
+        <div id="sidebar">
+            <h3>Online Users</h3>
+            <div id="online-users-list"></div>
+            <div class="sidebar-footer">
+                <span id="current-user-email"></span>
+                <button onclick="signOut()" class="signout-btn">Log Out</button>
+            </div>
+        </div>
+
+        <!-- Chat Area -->
+        <div id="chat-area">
+            <div id="chat-header">
+                <h2>General Chat</h2>
+                <button id="voice-btn" onclick="startVoiceChat()">🎙️ Join Voice (Beta)</button>
+            </div>
+            
+            <div id="messages"></div>
+            
+            <div class="input-container">
+    <input type="text" id="message-input" placeholder="Type a message or command (e.g., /kick)...">
+    <button onclick="sendMessage()">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
+    
+    <script src="app.js"></script>
+</body>
+</html>
