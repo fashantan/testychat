@@ -11,9 +11,20 @@
     <div id="auth-container">
         <div class="auth-box">
             <h2>Welcome to Testy Chat</h2>
+            
+            <div class="email-auth">
+                <input type="email" id="email" placeholder="School or Personal Email">
+                <input type="password" id="password" placeholder="Password">
+                <button onclick="signIn()" class="auth-btn">Sign In</button>
+                <button onclick="signUp()" class="auth-btn alt">Create Account</button>
+            </div>
+            
+            <div class="divider">— OR —</div>
+            
             <button onclick="signInWithGoogle()" class="google-btn">Sign in with Google</button>
         </div>
     </div>
+
 
     <!-- Main Chat App -->
     <div id="app-container" style="display: none;">
