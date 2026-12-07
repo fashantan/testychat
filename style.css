@@ -89,3 +89,22 @@ body {
 #profile-edit-section textarea { resize: vertical; min-height: 60px; }
 .save-btn, #edit-profile-btn { background: #5865f2; color: white; border: none; border-radius: 4px; padding: 8px; cursor: pointer; font-weight: bold; transition: 0.2s; font-size: 14px; }
 .save-btn:hover, #edit-profile-btn:hover { background: #4752c4; }
+/* --- VOICE CHAT STYLES --- */
+.voice-channel { color: #23a559 !important; font-weight: bold; }
+
+.voice-participant { display: flex; align-items: center; gap: 10px; font-size: 14px; color: #dbdee1; cursor: pointer; }
+
+.voice-pfp { 
+    width: 28px; 
+    height: 28px; 
+    border-radius: 50%; 
+    border: 2px solid transparent; 
+    object-fit: cover;
+    transition: border-color 0.05s, box-shadow 0.05s; 
+}
+
+/* The glowing outline when speaking */
+.voice-pfp.speaking { 
+    border-color: #23a559; 
+    box-shadow: 0 0 10px rgba(35, 165, 89, 0.8); 
+}
