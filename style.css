@@ -429,10 +429,11 @@ body {
 .message {
     display: flex;
     flex-direction: row;
-    gap: 14px;
-    padding: 4px 8px;
-    border-radius: 6px;
+    gap: 16px;
+    padding: 4px 16px 4px 16px; /* Extends hover effect edge-to-edge */
+    margin: 0 -16px; /* Offsets padding so text aligns correctly */
     position: relative;
+    border-radius: 0;
 }
 .message:hover { background: #2e3035; }
 .msg-pfp { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; cursor: pointer; flex-shrink: 0; }
@@ -467,38 +468,31 @@ body {
 }
 .sys-message { color: #949ba4; font-style: italic; font-size: 13px; text-align: center; padding: 4px 0; }
 
-/* 3-Dot Message Menu */
+/* Floating Toolbar */
 .msg-actions {
     position: absolute;
-    right: 12px;
-    top: 4px;
+    right: 16px;
+    top: -16px; /* Pops it above the message boundary */
     display: none;
     background: #313338;
     border: 1px solid #1e1f22;
     border-radius: 4px;
-    padding: 2px 8px;
+    box-shadow: 0 0 0 1px rgba(30,31,34,.5), 0 2px 4px rgba(0,0,0,.2);
+    padding: 2px;
     cursor: pointer;
     color: #b5bac1;
     font-size: 16px;
     font-weight: bold;
     user-select: none;
+    z-index: 10;
 }
-.message:hover .msg-actions { display: block; }
-.msg-actions:hover { color: #ffffff; background: #35373c; }
+.message:hover .msg-actions { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; }
+.msg-actions:hover { color: #dbdee1; background: #35373c; }
 
+/* Offset the dropdown to match the new floating bar */
 .msg-dropdown {
-    position: absolute;
-    right: 0;
-    top: 28px;
-    background: #111214;
-    border: 1px solid #1e1f22;
-    border-radius: 4px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.45);
-    display: none;
-    flex-direction: column;
-    z-index: 50;
-    min-width: 150px;
-    overflow: hidden;
+    top: 36px;
+    box-shadow: 0 8px 16px rgba(0,0,0,0.4);
 }
 .msg-dropdown.show { display: flex; }
 .msg-dropdown-item { padding: 9px 12px; color: #dbdee1; font-size: 13px; font-weight: 500; cursor: pointer; }
