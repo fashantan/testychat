@@ -505,6 +505,7 @@ async function openProfile(uid) {
             document.getElementById('edit-bio').value = data.bio || '';
 
             // Toggle Edit vs Message/Add Friend buttons
+            // Check if it's the current user's profile
             if (auth.currentUser && uid === auth.currentUser.uid) {
                 document.getElementById('edit-profile-btn').style.display = 'block';
                 document.getElementById('dm-btn').style.display = 'none';
