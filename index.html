@@ -7,21 +7,29 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- Login Screen -->
+    <!-- Auth Screen -->
     <div id="auth-container">
-        <div class="auth-box">
-            <h2>Welcome to Testy Chat</h2>
-            
+        <div class="auth-box" id="login-box">
+            <h2>Login to Testy Chat</h2>
             <div class="email-auth">
-                <input type="email" id="email" placeholder="School or Personal Email">
-                <input type="password" id="password" placeholder="Password">
+                <input type="email" id="login-email" placeholder="Email">
+                <input type="password" id="login-password" placeholder="Password">
                 <button onclick="signIn()" class="auth-btn">Sign In</button>
+            </div>
+            <div class="divider">— OR —</div>
+            <button onclick="signInWithGoogle()" class="google-btn">Sign in with Google</button>
+            <p style="margin-top: 15px; font-size: 13px;">Need an account? <a href="#" onclick="toggleAuth()">Sign Up</a></p>
+        </div>
+
+        <div class="auth-box" id="signup-box" style="display: none;">
+            <h2>Create Account</h2>
+            <div class="email-auth">
+                <input type="text" id="signup-username" placeholder="Username (no spaces)">
+                <input type="email" id="signup-email" placeholder="Email">
+                <input type="password" id="signup-password" placeholder="Password">
                 <button onclick="signUp()" class="auth-btn alt">Create Account</button>
             </div>
-            
-            <div class="divider">— OR —</div>
-            
-            <button onclick="signInWithGoogle()" class="google-btn">Sign in with Google</button>
+            <p style="margin-top: 15px; font-size: 13px;">Already have an account? <a href="#" onclick="toggleAuth()">Login</a></p>
         </div>
     </div>
 
