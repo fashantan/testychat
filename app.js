@@ -104,11 +104,41 @@ auth.onAuthStateChanged(async (user) => {
         document.getElementById('auth-container').style.display = 'none';
         document.getElementById('app-container').style.display = 'flex';
         
-        // 2. Mark user as online in DB
-        db.collection('users').doc(user.uid).update({ 
-            online: true, 
-            lastSeen: firebase.firestore.FieldValue.serverTimestamp() 
-        }).catch(err => console.log("First login init:", err));
+        // --- FEATURE 2: Ensure user exists in DB with Email Prefix ---
+        const userRef = db.collection('users').doc(user.uid);
+        const userDoc = await userRef.get();
+        
+        if (!userDoc.exists) {
+            const emailPrefix = user.email.split('@')[0];
+            await userRef.set({
+                email: user.email,
+                username: emailPrefix,
+                displayName: user.displayName || emailPrefix, // Google might provide a real name
+                pfpUrl: user.photoURL || "https://via.placeholder.com/150",
+                role: ADMIN_EMAILS.includes(user.email) ? 'admin' : 'member',
+                online: true,
+                lastSeen: firebase.firestore.FieldValue.serverTimestamp()
+            });
+        } else {
+            userRef.update({ 
+                online: true, 
+                lastSeen: firebase.firestore.FieldValue.serverTimestamp() 
+            }).catch(err => console.log("Login init:", err));
+        }
+
+        // --- FEATURE 1: Live Global User Cache ---
+        // Listens to ALL profiles live. If someone updates their profile, it refreshes the chat instantly.
+        db.collection('users').onSnapshot(snapshot => {
+            let cacheExisted = Object.keys(usersCache).length > 0;
+            snapshot.forEach(doc => {
+                usersCache[doc.id] = doc.data();
+            });
+            
+            // If a profile updates while we are looking at the chat, reload the messages to show the new avatar
+            if (cacheExisted && currentChannel) {
+                loadMessages();
+            }
+        });
 
         // 3. Listen to the logged-in user's profile live
         db.collection('users').doc(user.uid).onSnapshot(doc => {
@@ -124,7 +154,7 @@ auth.onAuthStateChanged(async (user) => {
         });
 
         loadOnlineUsers();
-        loadVoiceLounge();
+        if (typeof loadVoiceLounge === "function") loadVoiceLounge();
         switchChannel('general');
     } else {
         document.getElementById('auth-container').style.display = 'flex';
