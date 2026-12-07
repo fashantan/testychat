@@ -518,4 +518,62 @@ function closeProfile() {
 
 function toggleEditProfile() {
     document.getElementById('profile-bio-text').style.display = 'none';
-    document.getElementById('edit-profile-btn').style
+    document.getElementById('edit-profile-btn').style.display = 'none';
+    document.getElementById('profile-edit-section').style.display = 'flex';
+}
+
+async function saveProfile() {
+    if (!auth.currentUser || currentProfileUid !== auth.currentUser.uid) return;
+    
+    const newDisplayName = document.getElementById('edit-display-name').value;
+    const newPfpUrl = document.getElementById('edit-pfp-url').value;
+    const newBio = document.getElementById('edit-bio').value;
+    
+    try {
+        await db.collection('users').doc(auth.currentUser.uid).update({
+            displayName: newDisplayName,
+            pfpUrl: newPfpUrl,
+            bio: newBio
+        });
+        
+        openProfile(auth.currentUser.uid);
+    } catch (error) {
+        alert("Error saving profile: " + error.message);
+    }
+}
+
+// --- NEW ACTION HANDLERS (3-Dot Menu & Modals) ---
+
+// Toggle 3-Dot Dropdown
+function toggleMsgMenu(event, msgId) {
+    event.stopPropagation(); // Prevents double-clicking the message
+    
+    // Close any other open dropdowns first
+    document.querySelectorAll('.msg-dropdown.show').forEach(dropdown => {
+        if(dropdown.id !== `dropdown-${msgId}`) dropdown.classList.remove('show');
+    });
+    
+    document.getElementById(`dropdown-${msgId}`).classList.toggle('show');
+}
+
+// Close dropdowns if user clicks anywhere else on the screen
+window.onclick = function(event) {
+    if (!event.target.matches('.msg-actions')) {
+        document.querySelectorAll('.msg-dropdown.show').forEach(dropdown => {
+            dropdown.classList.remove('show');
+        });
+    }
+}
+
+// Message Actions (Ready to be wired to Firestore)
+function replyToMessage(msgId, name) { 
+    const input = document.getElementById('message-input');
+    input.value = `@${name} `;
+    input.focus();
+}
+function forwardMessage(msgId) { alert("Forward feature UI coming next!"); }
+function showMoreReactions(msgId) { alert("Reaction picker coming next!"); }
+
+// Profile Actions (Ready to be wired to Firestore)
+function startDM(uid) { alert("Creating private DM channel..."); closeProfile(); }
+function addFriend(uid) { alert("Friend request sent!"); }
