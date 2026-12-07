@@ -406,7 +406,7 @@ function renderServerSidebar(serverId) {
     channelList.innerHTML = '';
 
     if (serverId === 'default') {
-        document.getElementById('sidebar-title').innerText = "Testy Community";
+        document.getElementById('sidebar-title').innerText = "Constellation Community";
         document.getElementById('invite-server-btn').style.display = 'none';
         document.getElementById('add-channel-btn').style.display = 'none';
         ['general', 'gaming', 'memes'].forEach(ch => {
