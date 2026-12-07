@@ -504,9 +504,14 @@ async function openProfile(uid) {
         if (doc.exists) {
             const data = doc.data();
             
+            // --- FIX: Smart fallbacks for legacy users ---
+            const fallbackName = data.email ? data.email.split('@')[0] : "Unknown";
+            const finalDisplayName = data.displayName || data.username || fallbackName;
+            const finalUsername = data.username ? `@${data.username}` : `@${fallbackName}`;
+            
             document.getElementById('profile-pfp').src = data.pfpUrl || 'https://via.placeholder.com/150';
-            document.getElementById('profile-display-name').innerText = data.displayName || data.username;
-            document.getElementById('profile-username').innerText = data.username;
+            document.getElementById('profile-display-name').innerText = finalDisplayName;
+            document.getElementById('profile-username').innerText = finalUsername;
             bioText.innerText = data.bio || "No bio yet.";
             
             document.getElementById('edit-display-name').value = data.displayName || '';
