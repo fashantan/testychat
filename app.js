@@ -276,18 +276,25 @@ function loadMessages() {
                 msgElement.innerText = data.text;
             } else {
                 msgElement.classList.add('message');
-                const name = data.sender.split('@')[0];
                 const time = data.timestamp ? data.timestamp.toDate().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : '';
+                
+                // Fallbacks just in case old messages don't have this data yet
+                const name = data.displayName || "Unknown User";
+                const pfp = data.pfpUrl || "https://via.placeholder.com/150";
+                const uid = data.senderId;
 
                 msgElement.innerHTML = `
-                    <div class="msg-header">
-                        <span class="msg-name">${name}</span>
-                        <span class="msg-time">${time}</span>
+                    <img src="${pfp}" class="msg-pfp" onclick="openProfile('${uid}')" title="View Profile">
+                    <div class="msg-content">
+                        <div class="msg-header">
+                            <span class="msg-name" onclick="openProfile('${uid}')" title="View Profile">${name}</span>
+                            <span class="msg-time">${time}</span>
+                        </div>
+                        <div class="msg-text">${data.text}</div>
                     </div>
-                    <div class="msg-text">${data.text}</div>
                 `;
 
-                // Double-click to react inside the current channel
+                // Double-click to react
                 msgElement.ondblclick = () => {
                     const currentReaction = data.reaction || '';
                     messagesRef.doc(doc.id).update({
