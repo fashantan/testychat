@@ -123,6 +123,7 @@ auth.onAuthStateChanged(async (user) => {
         });
 
         loadOnlineUsers();
+        loadVoiceLounge();
         switchChannel('general');
     } else {
         document.getElementById('auth-container').style.display = 'flex';
