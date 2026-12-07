@@ -238,6 +238,7 @@ body {
     align-items: center;
     gap: 8px;
     transition: background-color 0.1s, color 0.1s;
+    user-select: none;
 }
 .channel:hover { background-color: #35373c; color: #dbdee1; }
 .channel.active { background-color: #404249; color: #ffffff; }
