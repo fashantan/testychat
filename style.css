@@ -108,3 +108,56 @@ body {
     border-color: #23a559; 
     box-shadow: 0 0 10px rgba(35, 165, 89, 0.8); 
 }
+/* --- 3-DOT MESSAGE MENU --- */
+.message { 
+    position: relative; /* Required to anchor the 3-dot menu */
+}
+
+.msg-actions {
+    position: absolute;
+    right: 15px;
+    top: 15px;
+    display: none; /* Hidden by default */
+    cursor: pointer;
+    color: #b9bbbe;
+    font-size: 18px;
+    font-weight: bold;
+    user-select: none;
+}
+
+/* Show the 3 dots when hovering over the message */
+.message:hover .msg-actions { 
+    display: block; 
+}
+
+.msg-actions:hover { color: #fff; }
+
+.msg-dropdown {
+    position: absolute;
+    right: 0;
+    top: 25px;
+    background: #111214;
+    border: 1px solid #1e1f22;
+    border-radius: 4px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+    display: none;
+    flex-direction: column;
+    z-index: 100;
+    min-width: 140px;
+    overflow: hidden;
+}
+
+.msg-dropdown.show { display: flex; }
+
+.msg-dropdown-item {
+    padding: 10px 12px;
+    color: #dbdee1;
+    font-size: 13px;
+    cursor: pointer;
+    font-weight: normal;
+}
+
+.msg-dropdown-item:hover {
+    background: #4752c4;
+    color: white;
+}
