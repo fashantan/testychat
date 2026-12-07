@@ -605,5 +605,24 @@ function forwardMessage(msgId) { alert("Forward feature UI coming next!"); }
 function showMoreReactions(msgId) { alert("Reaction picker coming next!"); }
 
 // Profile Actions (Ready to be wired to Firestore)
-function startDM(uid) { alert("Creating private DM channel..."); closeProfile(); }
+function getDMId(uid1, uid2) {
+    // Sorts UIDs so both users always generate the exact same room ID
+    return uid1 < uid2 ? uid1 + '_' + uid2 : uid2 + '_' + uid1;
+}
+
+async function startDM(targetUid) {
+    if (!auth.currentUser) return;
+    const myUid = auth.currentUser.uid;
+    
+    // Save the connection so the tab appears in BOTH users' sidebars permanently
+    await db.collection('users').doc(myUid).collection('dms').doc(targetUid).set({ active: true });
+    await db.collection('users').doc(targetUid).collection('dms').doc(myUid).set({ active: true });
+    
+    const dmId = 'dm_' + getDMId(myUid, targetUid);
+    const targetUser = usersCache[targetUid];
+    const targetName = targetUser ? (targetUser.displayName || targetUser.username) : "Unknown User";
+    
+    closeProfile();
+    switchChannel(dmId, `👤 ${targetName}`);
+}
 function addFriend(uid) { alert("Friend request sent!"); }
