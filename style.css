@@ -97,8 +97,7 @@ body {
 
 .profile-banner { height: 100px; background-color: #5865f2; }
 .profile-header { padding: 0 20px 10px; text-align: left; }
-#profile-pfp { width: 90px; height: 90px; border-radius: 50%; border: 6px solid #313338; margin-top: -50px; background: #2b2d31; object-fit: cover; }
-#profile-display-name { margin: 10px 0 2px; color: #f2f3f5; font-size: 20px; font-weight: 800; }
+#profile-pfp { width: 90px; height: 90px; border-radius: 50%; background: #2b2d31; object-fit: cover; margin-bottom: 15px; }#profile-display-name { margin: 10px 0 2px; color: #f2f3f5; font-size: 20px; font-weight: 800; }
 #profile-username { margin: 0; color: #dbdee1; font-size: 14px; font-weight: 500; }
 
 .profile-body { padding: 0 20px 20px; display: flex; flex-direction: column; gap: 15px; }
