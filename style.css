@@ -540,12 +540,57 @@ body {
 .cmd-item strong { color: #f2f3f5; }
 .cmd-item span { color: #949ba4; font-size: 12px; }
 
-/* Input Area */
+/* --- INPUT AREA --- */
 .input-container {
-    padding: 0 16px 20px 16px;
+    padding: 0 16px 24px 16px;
     display: flex;
-    gap: 10px;
+    background-color: transparent;
 }
+.chat-input-wrapper {
+    display: flex;
+    align-items: center;
+    background-color: #383a40;
+    border-radius: 8px;
+    width: 100%;
+    padding: 0 16px;
+    gap: 12px;
+}
+.chat-attach-btn {
+    background: #b5bac1;
+    color: #383a40;
+    border: none;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 18px;
+    line-height: 1;
+    transition: 0.2s;
+}
+.chat-attach-btn:hover { background: #dbdee1; }
+.chat-input-wrapper input[type="text"] {
+    flex: 1;
+    background: transparent;
+    border: none;
+    padding: 12px 0;
+    color: #dbdee1;
+    font-size: 15px;
+    outline: none;
+}
+.chat-action-icon {
+    background: transparent;
+    border: none;
+    color: #b5bac1;
+    font-size: 16px;
+    cursor: pointer;
+    padding: 4px;
+    transition: color 0.2s;
+}
+.chat-action-icon:hover { color: #f2f3f5; }
 .input-container input[type="text"] {
     flex: 1;
     background-color: #383a40;
