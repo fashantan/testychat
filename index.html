@@ -40,10 +40,15 @@
         <div id="sidebar">
             <!-- Channels Section -->
             <div id="channel-list">
-                <h3>Channels</h3>
+                <h3>Text Channels</h3>
                 <div class="channel active" onclick="switchChannel('general')"># general</div>
                 <div class="channel" onclick="switchChannel('gaming')"># gaming</div>
                 <div class="channel" onclick="switchChannel('memes')"># memes</div>
+            
+                <h3 style="margin-top: 20px;">Voice Channels</h3>
+                <div class="channel voice-channel" onclick="toggleVoice()">🔊 Lounge</div>
+                <!-- This is where avatars of people in the voice channel will appear -->
+                <div id="voice-users-list" style="padding-left: 20px; display: flex; flex-direction: column; gap: 8px; margin-top: 5px;"></div>
             </div>
 
             <!-- Online Users Section -->
