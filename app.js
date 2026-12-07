@@ -225,7 +225,9 @@ async function sendMessage() {
     // Normal Text Message
     db.collection('channels').doc(currentChannel).collection('messages').add({
         text: text,
-        sender: userEmail,
+        senderId: auth.currentUser.uid,
+        displayName: currentUserData.displayName || currentUserData.username,
+        pfpUrl: currentUserData.pfpUrl || 'https://via.placeholder.com/150',
         timestamp: firebase.firestore.FieldValue.serverTimestamp()
     });
 
