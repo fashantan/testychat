@@ -38,13 +38,24 @@
     <div id="app-container" style="display: none;">
         <!-- Sidebar -->
         <div id="sidebar">
+            <!-- Channels Section -->
+            <div id="channel-list">
+                <h3>Channels</h3>
+                <div class="channel active" onclick="switchChannel('general')"># general</div>
+                <div class="channel" onclick="switchChannel('gaming')"># gaming</div>
+                <div class="channel" onclick="switchChannel('memes')"># memes</div>
+            </div>
+
+            <!-- Online Users Section -->
             <h3>Online Users</h3>
             <div id="online-users-list"></div>
+            
             <div class="sidebar-footer">
                 <span id="current-user-email"></span>
                 <button onclick="signOut()" class="signout-btn">Log Out</button>
             </div>
         </div>
+        
 
         <!-- Chat Area -->
         <div id="chat-area">
