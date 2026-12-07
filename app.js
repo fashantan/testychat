@@ -602,38 +602,3 @@ function showMoreReactions(msgId) { alert("Reaction picker coming next!"); }
 // Profile Actions (Ready to be wired to Firestore)
 function startDM(uid) { alert("Creating private DM channel..."); closeProfile(); }
 function addFriend(uid) { alert("Friend request sent!"); }
-// --- NEW ACTION HANDLERS ---
-
-// Toggle 3-Dot Dropdown
-function toggleMsgMenu(event, msgId) {
-    event.stopPropagation(); // Prevents double-clicking the message
-    
-    // Close any other open dropdowns first
-    document.querySelectorAll('.msg-dropdown.show').forEach(dropdown => {
-        if(dropdown.id !== `dropdown-${msgId}`) dropdown.classList.remove('show');
-    });
-    
-    document.getElementById(`dropdown-${msgId}`).classList.toggle('show');
-}
-
-// Close dropdowns if user clicks anywhere else on the screen
-window.onclick = function(event) {
-    if (!event.target.matches('.msg-actions')) {
-        document.querySelectorAll('.msg-dropdown.show').forEach(dropdown => {
-            dropdown.classList.remove('show');
-        });
-    }
-}
-
-// Message Actions (Ready to be wired to Firestore)
-function replyToMessage(msgId, name) { 
-    const input = document.getElementById('message-input');
-    input.value = `@${name} `;
-    input.focus();
-}
-function forwardMessage(msgId) { alert("Forward feature UI coming next!"); }
-function showMoreReactions(msgId) { alert("Reaction picker coming next!"); }
-
-// Profile Actions (Ready to be wired to Firestore)
-function startDM(uid) { alert("Creating private DM channel..."); closeProfile(); }
-function addFriend(uid) { alert("Friend request sent!"); }
