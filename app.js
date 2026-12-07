@@ -20,6 +20,54 @@ let isMuted = false;
 // --- AUTHENTICATION ---
 const googleProvider = new firebase.auth.GoogleAuthProvider();
 let currentUserData = null;
+// --- APP INITIALIZATION & SIDEBAR ---
+auth.onAuthStateChanged(user => {
+    if (user) {
+        document.getElementById('auth-container').style.display = 'none';
+        document.getElementById('app-container').style.display = 'flex';
+        
+        // Listen to the logged-in user's profile live
+        db.collection('users').doc(user.uid).onSnapshot(doc => {
+            if (doc.exists) {
+                currentUserData = doc.data();
+                document.getElementById('current-user-email').innerText = currentUserData.displayName || currentUserData.username;
+            }
+        });
+
+        loadOnlineUsers();
+        switchChannel('general');
+    } else {
+        document.getElementById('auth-container').style.display = 'flex';
+        document.getElementById('app-container').style.display = 'none';
+        currentUserData = null;
+    }
+});
+
+function loadOnlineUsers() {
+    db.collection('users').where('online', '==', true).onSnapshot(snapshot => {
+        const usersList = document.getElementById('online-users-list');
+        usersList.innerHTML = '';
+        
+        snapshot.forEach(doc => {
+            const data = doc.data();
+            const userEl = document.createElement('div');
+            userEl.classList.add('online-user');
+            
+            // Clicking their name in the sidebar opens their profile
+            userEl.onclick = () => openProfile(doc.id);
+            
+            const pfp = data.pfpUrl || 'https://via.placeholder.com/150';
+            const name = data.displayName || data.username;
+            
+            userEl.innerHTML = `
+                <div class="online-indicator"></div>
+                <img src="${pfp}" style="width: 24px; height: 24px; border-radius: 50%; object-fit: cover;">
+                <span>${name}</span>
+            `;
+            usersList.appendChild(userEl);
+        });
+    });
+}
 
 function toggleAuth() {
     const loginBox = document.getElementById('login-box');
