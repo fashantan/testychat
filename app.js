@@ -258,12 +258,17 @@ function sendSystemMessage(text) {
 let currentChannel = 'general';
 let unsubscribeMessages = null;
 
-function switchChannel(channelId) {
+function switchChannel(channelId, displayName = null) {
     currentChannel = channelId;
-    document.querySelector('#chat-header h2').innerText = `# ${channelId}`;
+    
+    // Use the custom display name (for DMs) or default to # channelId
+    const headerText = displayName ? displayName : `# ${channelId}`;
+    document.querySelector('#chat-header h2').innerText = headerText;
 
+    // Highlight the correct tab in the sidebar
     document.querySelectorAll('.channel').forEach(el => {
-        el.classList.toggle('active', el.innerText === `# ${channelId}`);
+        el.classList.remove('active');
+        if (el.innerText === headerText) el.classList.add('active');
     });
 
     if (unsubscribeMessages) unsubscribeMessages();
