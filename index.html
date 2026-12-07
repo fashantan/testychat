@@ -51,7 +51,7 @@
             <div id="online-users-list"></div>
             
             <div class="sidebar-footer">
-                <span id="current-user-email"></span>
+                <span id="current-user-email" onclick="if(auth.currentUser) openProfile(auth.currentUser.uid)" style="cursor: pointer;"></span>
                 <button onclick="signOut()" class="signout-btn">Log Out</button>
             </div>
         </div>
@@ -80,5 +80,29 @@
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
     
     <script src="app.js"></script>
+    <!-- Profile Modal -->
+    <div id="profile-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeProfile()">&times;</span>
+            <div class="profile-banner"></div>
+            <div class="profile-header">
+                <img id="profile-pfp" src="" alt="Profile Picture">
+                <h2 id="profile-display-name"></h2>
+                <p id="profile-username"></p>
+            </div>
+            <div class="profile-body">
+                <p id="profile-bio-text">No bio yet.</p>
+                
+                <!-- Edit Controls (Only visible to the account owner) -->
+                <div id="profile-edit-section" style="display: none;">
+                    <input type="text" id="edit-display-name" placeholder="Display Name">
+                    <input type="text" id="edit-pfp-url" placeholder="Profile Picture URL (e.g., Imgur link)">
+                    <textarea id="edit-bio" placeholder="Write a short bio..."></textarea>
+                    <button onclick="saveProfile()" class="save-btn">Save Changes</button>
+                </div>
+                <button id="edit-profile-btn" onclick="toggleEditProfile()" style="display: none;">Edit Profile</button>
+            </div>
+        </div>
+    </div>
 </body>
 </html>
