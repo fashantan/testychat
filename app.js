@@ -173,7 +173,16 @@ function loadOnlineUsers() {
             userEl.onclick = () => openProfile(doc.id);
             
             const pfp = data.pfpUrl || 'https://via.placeholder.com/150';
-            const name = data.displayName || data.username;
+            
+            // --- FIX: Fallback for older accounts missing a username ---
+            let name = data.displayName || data.username;
+            if (!name || name === "undefined") {
+                if (data.email) {
+                    name = data.email.split('@')[0];
+                } else {
+                    name = "Unknown User";
+                }
+            }
             
             userEl.innerHTML = `
                 <div class="online-indicator"></div>
