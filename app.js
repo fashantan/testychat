@@ -460,3 +460,62 @@ window.addEventListener('beforeunload', () => {
         leaveVoice();
     }
 });
+
+// --- PROFILES ---
+let currentProfileUid = null;
+
+async function openProfile(uid) {
+    // Stop the function if they click a legacy message that has no ID attached
+    if (!uid || uid === 'legacy' || uid === 'undefined') {
+        alert("This is an older message. No profile is attached to it.");
+        return;
+    }
+
+    currentProfileUid = uid;
+    const modal = document.getElementById('profile-modal');
+    const editBtn = document.getElementById('edit-profile-btn');
+    const editSection = document.getElementById('profile-edit-section');
+    const bioText = document.getElementById('profile-bio-text');
+    
+    editSection.style.display = 'none';
+    bioText.style.display = 'block';
+    
+    try {
+        const doc = await db.collection('users').doc(uid).get();
+        if (doc.exists) {
+            const data = doc.data();
+            
+            document.getElementById('profile-pfp').src = data.pfpUrl || 'https://via.placeholder.com/150';
+            document.getElementById('profile-display-name').innerText = data.displayName || data.username;
+            document.getElementById('profile-username').innerText = data.username;
+            bioText.innerText = data.bio || "No bio yet.";
+            
+            document.getElementById('edit-display-name').value = data.displayName || '';
+            document.getElementById('edit-pfp-url').value = data.pfpUrl || '';
+            document.getElementById('edit-bio').value = data.bio || '';
+
+            // Toggle Edit vs Message/Add Friend buttons
+            if (auth.currentUser && uid === auth.currentUser.uid) {
+                document.getElementById('edit-profile-btn').style.display = 'block';
+                document.getElementById('dm-btn').style.display = 'none';
+                document.getElementById('add-friend-btn').style.display = 'none';
+            } else {
+                document.getElementById('edit-profile-btn').style.display = 'none';
+                document.getElementById('dm-btn').style.display = 'block';
+                document.getElementById('add-friend-btn').style.display = 'block';
+            }
+            
+            modal.style.display = 'flex';
+        }
+    } catch (error) {
+        console.error("Error loading profile:", error);
+    }
+}
+
+function closeProfile() {
+    document.getElementById('profile-modal').style.display = 'none';
+}
+
+function toggleEditProfile() {
+    document.getElementById('profile-bio-text').style.display = 'none';
+    document.getElementById('edit-profile-btn').style
