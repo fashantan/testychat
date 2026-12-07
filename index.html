@@ -88,24 +88,26 @@
     <!-- Profile Modal -->
     <div id="profile-modal" class="modal" style="display: none;">
         <div class="modal-content">
-            <span class="close-btn" onclick="closeProfile()">&times;</span>
-            <div class="profile-banner"></div>
-            <div class="profile-header">
-                <img id="profile-pfp" src="" alt="Profile Picture">
-                <h2 id="profile-display-name"></h2>
-                <p id="profile-username"></p>
+            <span class="close-btn" onclick="closeProfile()">×</span>
+            <img id="profile-pfp" src="https://via.placeholder.com/150" style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; margin-bottom: 15px;">
+            <h2 id="profile-display-name" style="margin: 0; color: #f2f3f5;">Name</h2>
+            <p id="profile-username" style="color: #b9bbbe; margin: 5px 0 15px 0;">@username</p>
+            
+            <div id="profile-bio-text" style="color: #dbdee1; margin-bottom: 20px; font-size: 14px;">No bio yet.</div>
+            
+            <!-- Edit Profile Fields -->
+            <div id="profile-edit-section" style="display: none; flex-direction: column; gap: 10px; margin-bottom: 15px;">
+                <input type="text" id="edit-display-name" placeholder="Display Name">
+                <input type="text" id="edit-pfp-url" placeholder="Profile Picture URL">
+                <textarea id="edit-bio" placeholder="Write a short bio..." rows="3" style="padding: 10px; border-radius: 5px; background: #1e1f22; border: 1px solid #444; color: white;"></textarea>
+                <button class="btn" style="background: #23a559;" onclick="saveProfile()">Save Changes</button>
             </div>
-            <div class="profile-body">
-                <p id="profile-bio-text">No bio yet.</p>
-                
-                <!-- Edit Controls (Only visible to the account owner) -->
-                <div id="profile-edit-section" style="display: none;">
-                    <input type="text" id="edit-display-name" placeholder="Display Name">
-                    <input type="text" id="edit-pfp-url" placeholder="Profile Picture URL (e.g., Imgur link)">
-                    <textarea id="edit-bio" placeholder="Write a short bio..."></textarea>
-                    <button onclick="saveProfile()" class="save-btn">Save Changes</button>
-                </div>
-                <button id="edit-profile-btn" onclick="toggleEditProfile()" style="display: none;">Edit Profile</button>
+        
+            <!-- NEW: Interaction Buttons -->
+            <div id="profile-actions" style="display: flex; gap: 10px; justify-content: center;">
+                <button id="edit-profile-btn" class="btn" style="background: #5865F2; display: none;" onclick="toggleEditProfile()">Edit Profile</button>
+                <button id="dm-btn" class="btn" style="background: #5865F2; display: none;" onclick="startDM(currentProfileUid)">Message</button>
+                <button id="add-friend-btn" class="btn" style="background: #23a559; display: none;" onclick="addFriend(currentProfileUid)">Add Friend</button>
             </div>
         </div>
     </div>
