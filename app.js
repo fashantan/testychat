@@ -39,24 +39,21 @@ function signInWithGoogle() {
 }
 
 async function signUp() {
-    const username = document.getElementById('signup-username').value.trim().toLowerCase();
-    const email = document.getElementById('signup-email').value;
+    const email = document.getElementById('signup-email').value.trim();
     const password = document.getElementById('signup-password').value;
+    
+    if (!email || !password) return alert("Please enter an email and password.");
 
-    if (!username || username.includes(' ')) {
-        return alert("Please enter a valid username with no spaces.");
-    }
+    // --- FEATURE 2: Extract the first part of the email ---
+    const emailPrefix = email.split('@')[0].toLowerCase();
 
     try {
-        const userCheck = await db.collection('users').where('username', '==', username).get();
-        if (!userCheck.empty) return alert("Username is already taken!");
-
         const userCred = await auth.createUserWithEmailAndPassword(email, password);
         
         await db.collection('users').doc(userCred.user.uid).set({
             email: email,
-            username: username,
-            displayName: username, 
+            username: emailPrefix,     // Uses the email prefix!
+            displayName: emailPrefix,  // Uses the email prefix!
             pfpUrl: "https://via.placeholder.com/150", 
             role: ADMIN_EMAILS.includes(email) ? 'admin' : 'member',
             online: true
