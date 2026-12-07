@@ -16,58 +16,10 @@ const storage = firebase.storage();
 // --- ADMIN SETTINGS ---
 const ADMIN_EMAILS = ["fashantan18@gmail.com", "ffeisalahmad33@iskl.edu.my"];
 let isMuted = false;
+let currentUserData = null;
 
 // --- AUTHENTICATION ---
 const googleProvider = new firebase.auth.GoogleAuthProvider();
-let currentUserData = null;
-// --- APP INITIALIZATION & SIDEBAR ---
-auth.onAuthStateChanged(user => {
-    if (user) {
-        document.getElementById('auth-container').style.display = 'none';
-        document.getElementById('app-container').style.display = 'flex';
-        
-        // Listen to the logged-in user's profile live
-        db.collection('users').doc(user.uid).onSnapshot(doc => {
-            if (doc.exists) {
-                currentUserData = doc.data();
-                document.getElementById('current-user-email').innerText = currentUserData.displayName || currentUserData.username;
-            }
-        });
-
-        loadOnlineUsers();
-        switchChannel('general');
-    } else {
-        document.getElementById('auth-container').style.display = 'flex';
-        document.getElementById('app-container').style.display = 'none';
-        currentUserData = null;
-    }
-});
-
-function loadOnlineUsers() {
-    db.collection('users').where('online', '==', true).onSnapshot(snapshot => {
-        const usersList = document.getElementById('online-users-list');
-        usersList.innerHTML = '';
-        
-        snapshot.forEach(doc => {
-            const data = doc.data();
-            const userEl = document.createElement('div');
-            userEl.classList.add('online-user');
-            
-            // Clicking their name in the sidebar opens their profile
-            userEl.onclick = () => openProfile(doc.id);
-            
-            const pfp = data.pfpUrl || 'https://via.placeholder.com/150';
-            const name = data.displayName || data.username;
-            
-            userEl.innerHTML = `
-                <div class="online-indicator"></div>
-                <img src="${pfp}" style="width: 24px; height: 24px; border-radius: 50%; object-fit: cover;">
-                <span>${name}</span>
-            `;
-            usersList.appendChild(userEl);
-        });
-    });
-}
 
 function toggleAuth() {
     const loginBox = document.getElementById('login-box');
@@ -95,13 +47,11 @@ async function signUp() {
     }
 
     try {
-        // Check if username is taken
         const userCheck = await db.collection('users').where('username', '==', username).get();
         if (!userCheck.empty) return alert("Username is already taken!");
 
         const userCred = await auth.createUserWithEmailAndPassword(email, password);
         
-        // Create full profile in database
         await db.collection('users').doc(userCred.user.uid).set({
             email: email,
             username: username,
@@ -116,7 +66,6 @@ async function signUp() {
 }
 
 function signIn() {
-    // Read from the new login-specific text boxes
     const email = document.getElementById('login-email').value;
     const password = document.getElementById('login-password').value;
     auth.signInWithEmailAndPassword(email, password).catch(error => alert(error.message));
@@ -131,7 +80,7 @@ function signOut() {
     }
 }
 
-// Ensure user goes offline when tab is closed or refreshed
+// Keepalive offline tracking when tab closes
 window.addEventListener('beforeunload', () => {
     if (auth.currentUser) {
         const url = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/users/${auth.currentUser.uid}?updateMask.fieldPaths=online`;
@@ -140,10 +89,10 @@ window.addEventListener('beforeunload', () => {
     }
 });
 
-// Track Auth State & Presence
+// --- APP INITIALIZATION (Merged) ---
 auth.onAuthStateChanged(async (user) => {
     if (user) {
-        // Check if banned
+        // 1. Check if banned
         const banCheck = await db.collection('banned').doc(user.email).get();
         if (banCheck.exists) {
             alert("You have been banned from this server.");
@@ -153,32 +102,59 @@ auth.onAuthStateChanged(async (user) => {
 
         document.getElementById('auth-container').style.display = 'none';
         document.getElementById('app-container').style.display = 'flex';
-        document.getElementById('current-user-email').innerText = user.email;
         
-        // Mark user as online
-        db.collection('users').doc(user.uid).set({
-            email: user.email,
-            online: true,
-            lastSeen: firebase.firestore.FieldValue.serverTimestamp()
+        // 2. Mark user as online in DB
+        db.collection('users').doc(user.uid).update({ 
+            online: true, 
+            lastSeen: firebase.firestore.FieldValue.serverTimestamp() 
+        }).catch(err => console.log("First login init:", err));
+
+        // 3. Listen to the logged-in user's profile live
+        db.collection('users').doc(user.uid).onSnapshot(doc => {
+            if (doc.exists) {
+                currentUserData = doc.data();
+                document.getElementById('current-user-email').innerText = currentUserData.displayName || currentUserData.username;
+            }
         });
 
-        // Track when they close the tab to mark offline
-        window.addEventListener('beforeunload', () => {
-            db.collection('users').doc(user.uid).update({ online: false });
-        });
-
-        // Listen for admin muting
+        // 4. Listen for admin muting
         db.collection('muted').doc(user.email).onSnapshot(doc => {
             isMuted = doc.exists;
         });
 
-        loadMessages();
         loadOnlineUsers();
+        switchChannel('general');
     } else {
         document.getElementById('auth-container').style.display = 'flex';
         document.getElementById('app-container').style.display = 'none';
+        currentUserData = null;
     }
 });
+
+function loadOnlineUsers() {
+    db.collection('users').where('online', '==', true).onSnapshot(snapshot => {
+        const usersList = document.getElementById('online-users-list');
+        usersList.innerHTML = '';
+        
+        snapshot.forEach(doc => {
+            const data = doc.data();
+            const userEl = document.createElement('div');
+            userEl.classList.add('online-user');
+            
+            userEl.onclick = () => openProfile(doc.id);
+            
+            const pfp = data.pfpUrl || 'https://via.placeholder.com/150';
+            const name = data.displayName || data.username;
+            
+            userEl.innerHTML = `
+                <div class="online-indicator"></div>
+                <img src="${pfp}" style="width: 24px; height: 24px; border-radius: 50%; object-fit: cover;">
+                <span>${name}</span>
+            `;
+            usersList.appendChild(userEl);
+        });
+    });
+}
 
 // --- MESSAGES & ADMIN COMMANDS ---
 async function sendMessage() {
@@ -189,12 +165,11 @@ async function sendMessage() {
 
     const input = document.getElementById('message-input');
     const text = input.value.trim();
+    if (text === '') return;
+
     const userEmail = auth.currentUser.email;
     const isAdmin = ADMIN_EMAILS.includes(userEmail);
 
-    if (text === '') return;
-
-    // Admin Commands Logic
     if (text.startsWith('/') && isAdmin) {
         const parts = text.split(' ');
         const command = parts[0].toLowerCase();
@@ -222,7 +197,6 @@ async function sendMessage() {
         return; 
     }
 
-    // Normal Text Message
     db.collection('channels').doc(currentChannel).collection('messages').add({
         text: text,
         senderId: auth.currentUser.uid,
@@ -250,12 +224,10 @@ function switchChannel(channelId) {
     currentChannel = channelId;
     document.querySelector('#chat-header h2').innerText = `# ${channelId}`;
 
-    // Highlight the active channel in the sidebar
     document.querySelectorAll('.channel').forEach(el => {
         el.classList.toggle('active', el.innerText === `# ${channelId}`);
     });
 
-    // Stop listening to the old channel and load the new one
     if (unsubscribeMessages) unsubscribeMessages();
     loadMessages();
 }
@@ -278,7 +250,6 @@ function loadMessages() {
                 msgElement.classList.add('message');
                 const time = data.timestamp ? data.timestamp.toDate().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : '';
                 
-                // Fallbacks just in case old messages don't have this data yet
                 const name = data.displayName || "Unknown User";
                 const pfp = data.pfpUrl || "https://via.placeholder.com/150";
                 const uid = data.senderId;
@@ -294,7 +265,6 @@ function loadMessages() {
                     </div>
                 `;
 
-                // Double-click to react
                 msgElement.ondblclick = () => {
                     const currentReaction = data.reaction || '';
                     messagesRef.doc(doc.id).update({
@@ -313,105 +283,7 @@ function loadMessages() {
         messagesDiv.scrollTop = messagesDiv.scrollHeight;
     });
 }
-function loadOnlineUsers() {
-    db.collection('users').where('online', '==', true).onSnapshot(snapshot => {
-        const listDiv = document.getElementById('online-users-list');
-        listDiv.innerHTML = '';
-        snapshot.forEach(doc => {
-            const email = doc.data().email;
-            const name = email.split('@')[0];
-            listDiv.innerHTML += `
-                <div class="online-user">
-                    <div class="online-indicator"></div>
-                    <span>${name}</span>
-                </div>
-            `;
-        });
-    });
-}
 
 // --- VOICE CHAT (Beta) ---
 function startVoiceChat() {
-    alert("Voice chat signaling requires connecting to an Audio API. To test your mic locally, click OK.");
-    navigator.mediaDevices.getUserMedia({ audio: true })
-        .then(stream => {
-            alert("Microphone connected! (Full peer-to-peer voice requires a WebRTC signaling library like PeerJS)");
-            document.getElementById('voice-btn').innerText = "🎙️ Mic Active";
-            document.getElementById('voice-btn').style.background = "#ed4245";
-        })
-        .catch(err => alert("Microphone access denied."));
-}
-// --- PROFILES ---
-let currentProfileUid = null;
-
-async function openProfile(uid) {
-    currentProfileUid = uid;
-    const modal = document.getElementById('profile-modal');
-    const editBtn = document.getElementById('edit-profile-btn');
-    const editSection = document.getElementById('profile-edit-section');
-    const bioText = document.getElementById('profile-bio-text');
-    
-    // Reset the UI states
-    editSection.style.display = 'none';
-    bioText.style.display = 'block';
-    
-    try {
-        const doc = await db.collection('users').doc(uid).get();
-        if (doc.exists) {
-            const data = doc.data();
-            
-            // Populate the card
-            document.getElementById('profile-pfp').src = data.pfpUrl || 'https://via.placeholder.com/150';
-            document.getElementById('profile-display-name').innerText = data.displayName || data.username;
-            document.getElementById('profile-username').innerText = data.username;
-            bioText.innerText = data.bio || "No bio yet.";
-            
-            // Populate the hidden edit fields
-            document.getElementById('edit-display-name').value = data.displayName || '';
-            document.getElementById('edit-pfp-url').value = data.pfpUrl || '';
-            document.getElementById('edit-bio').value = data.bio || '';
-
-            // If it is YOUR profile, show the Edit button
-            if (auth.currentUser && uid === auth.currentUser.uid) {
-                editBtn.style.display = 'block';
-            } else {
-                editBtn.style.display = 'none';
-            }
-            
-            modal.style.display = 'flex';
-        }
-    } catch (error) {
-        console.error("Error loading profile:", error);
-    }
-}
-
-function closeProfile() {
-    document.getElementById('profile-modal').style.display = 'none';
-}
-
-function toggleEditProfile() {
-    document.getElementById('profile-bio-text').style.display = 'none';
-    document.getElementById('edit-profile-btn').style.display = 'none';
-    document.getElementById('profile-edit-section').style.display = 'flex';
-}
-
-async function saveProfile() {
-    if (!auth.currentUser || currentProfileUid !== auth.currentUser.uid) return;
-    
-    const newDisplayName = document.getElementById('edit-display-name').value;
-    const newPfpUrl = document.getElementById('edit-pfp-url').value;
-    const newBio = document.getElementById('edit-bio').value;
-    
-    try {
-        await db.collection('users').doc(auth.currentUser.uid).update({
-            displayName: newDisplayName,
-            pfpUrl: newPfpUrl,
-            bio: newBio
-        });
-        
-        // Reload the profile so you can see your changes instantly
-        openProfile(auth.currentUser.uid);
-    } catch (error) {
-        alert("Error saving profile: " + error.message);
-    }
-}
+    alert("Voice chat signaling requires connecting to an Audio API. To test
