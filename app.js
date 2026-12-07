@@ -262,7 +262,7 @@ function switchChannel(channelId) {
 }
 
 function loadMessages() {
-    if (unsubscribeMessages) unsubscribeMessages(); // Stop duplicate listeners
+    if (unsubscribeMessages) unsubscribeMessages(); 
 
     const messagesRef = db.collection('channels').doc(currentChannel).collection('messages');
 
@@ -283,15 +283,25 @@ function loadMessages() {
                 
                 const uid = data.senderId;
                 
-                // --- FEATURE 1: Use live cache so previous messages update instantly! ---
-                const name = usersCache[uid]?.displayName || data.displayName || "Unknown User";
+                // --- THE FIX: Smart Name Fallbacks ---
+                // 1. Check live cache, then 2. Check saved message name
+                let name = usersCache[uid]?.displayName || data.displayName;
+                
+                // 3. If STILL undefined, it's a legacy message! Slice their old email.
+                if (!name && data.sender) {
+                    name = data.sender.split('@')[0];
+                } else if (!name) {
+                    name = "Unknown User"; // Absolute last resort
+                }
+
                 const pfp = usersCache[uid]?.pfpUrl || data.pfpUrl || "https://via.placeholder.com/150";
+                const safeUid = uid || 'unknown'; // Prevents errors if clicked
 
                 msgElement.innerHTML = `
-                    <img src="${pfp}" class="msg-pfp" onclick="openProfile('${uid}')" title="View Profile">
+                    <img src="${pfp}" class="msg-pfp" onclick="if('${safeUid}' !== 'unknown') openProfile('${safeUid}')" title="View Profile">
                     <div class="msg-content">
                         <div class="msg-header">
-                            <span class="msg-name" onclick="openProfile('${uid}')" title="View Profile">${name}</span>
+                            <span class="msg-name" onclick="if('${safeUid}' !== 'unknown') openProfile('${safeUid}')" title="View Profile">${name}</span>
                             <span class="msg-time">${time}</span>
                         </div>
                         <div class="msg-text">${data.text}</div>
