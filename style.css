@@ -1,3 +1,12 @@
+/* --- CUSTOM DISCORD SCROLLBARS --- */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #2b2d31; border: 2px solid #313338; border-radius: 4px; }
+::-webkit-scrollbar-thumb { background: #1a1b1e; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #111214; }
+
+/* Adjust track colors for the sidebars to match their darker backgrounds */
+#sidebar-scroll::-webkit-scrollbar-track, 
+#members-sidebar::-webkit-scrollbar-track { background: #232428; border-color: #2b2d31; }
 :root {
     --accent: #5865F2;
     --accent-hover: #4752c4;
