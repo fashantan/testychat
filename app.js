@@ -175,7 +175,7 @@ async function sendMessage() {
     }
 
     // Normal Text Message
-    db.collection('messages').add({
+    db.collection('channels').doc(currentChannel).collection('messages').add({
         text: text,
         sender: userEmail,
         timestamp: firebase.firestore.FieldValue.serverTimestamp()
@@ -185,7 +185,7 @@ async function sendMessage() {
 }
 
 function sendSystemMessage(text) {
-    db.collection('messages').add({
+    db.collection('channels').doc(currentChannel).collection('messages').add({
         text: text,
         sender: "SYSTEM",
         isSystem: true,
