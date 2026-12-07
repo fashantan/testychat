@@ -284,6 +284,131 @@ function loadMessages() {
     });
 }
 
-// --- VOICE CHAT (Beta) ---
-function startVoiceChat() {
-    alert("Voice chat signaling requires connecting to an Audio API. To test
+// --- VOICE CHAT LOGIC ---
+let audioContext = null;
+let analyser = null;
+let microphone = null;
+let speechLoop = null;
+let activeVoiceStream = null;
+
+// Listens to Firestore to show who is currently in the Voice Lounge
+function loadVoiceLounge() {
+    db.collection('voice_lounge').onSnapshot(snapshot => {
+        const list = document.getElementById('voice-users-list');
+        if(!list) return;
+        list.innerHTML = '';
+
+        snapshot.forEach(doc => {
+            const data = doc.data();
+            const div = document.createElement('div');
+            div.classList.add('voice-participant');
+            
+            div.innerHTML = `
+                <img src="${data.pfpUrl}" id="vpfp-${doc.id}" class="voice-pfp">
+                <span>${data.displayName}</span>
+            `;
+            list.appendChild(div);
+        });
+    });
+}
+
+async function toggleVoice() {
+    if (activeVoiceStream) {
+        leaveVoice();
+    } else {
+        joinVoice();
+    }
+}
+
+async function joinVoice() {
+    try {
+        // 1. Ask for mic permission
+        activeVoiceStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        
+        // 2. Set up Web Audio API to detect volume
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        analyser = audioContext.createAnalyser();
+        analyser.fftSize = 256;
+        microphone = audioContext.createMediaStreamSource(activeVoiceStream);
+        microphone.connect(analyser);
+
+        // 3. Add yourself to the database so others see you in the sidebar
+        await db.collection('voice_lounge').doc(auth.currentUser.uid).set({
+            displayName: currentUserData.displayName || currentUserData.username,
+            pfpUrl: currentUserData.pfpUrl || 'https://via.placeholder.com/150'
+        });
+
+        // 4. Change header button to red disconnect
+        const btn = document.getElementById('voice-btn');
+        if(btn) {
+            btn.innerText = "Disconnect Voice";
+            btn.style.background = "#da373c";
+            btn.onclick = leaveVoice;
+        }
+
+        // 5. Start checking microphone volume
+        detectSpeaking();
+
+    } catch (err) {
+        alert("Microphone access is required to join Voice Channels.");
+    }
+}
+
+function leaveVoice() {
+    // Stop audio detection loop
+    cancelAnimationFrame(speechLoop);
+    if (audioContext) audioContext.close();
+    
+    // Turn off the microphone hardware
+    if (activeVoiceStream) {
+        activeVoiceStream.getTracks().forEach(track => track.stop());
+        activeVoiceStream = null;
+    }
+
+    // Remove yourself from the database
+    if (auth.currentUser) {
+        db.collection('voice_lounge').doc(auth.currentUser.uid).delete();
+    }
+    
+    // Reset header button
+    const btn = document.getElementById('voice-btn');
+    if(btn) {
+        btn.innerText = "🎙️ Join Voice (Beta)";
+        btn.style.background = "#23a559";
+        btn.onclick = toggleVoice;
+    }
+}
+
+function detectSpeaking() {
+    if (!analyser) return;
+    
+    // Read volume data
+    const dataArray = new Uint8Array(analyser.frequencyBinCount);
+    analyser.getByteFrequencyData(dataArray);
+
+    let sum = 0;
+    for (let i = 0; i < dataArray.length; i++) { sum += dataArray[i]; }
+    const averageVolume = sum / dataArray.length;
+
+    // Find your own avatar in the sidebar
+    const myPfp = document.getElementById(`vpfp-${auth.currentUser.uid}`);
+    
+    if (myPfp) {
+        // If volume is above 15, trigger the green glowing outline
+        if (averageVolume > 15) { 
+            myPfp.classList.add('speaking');
+        } else {
+            myPfp.classList.remove('speaking');
+        }
+    }
+
+    // Run this check again on the next visual frame
+    speechLoop = requestAnimationFrame(detectSpeaking);
+}
+
+// Ensure user is removed from voice channel if they close the tab
+window.addEventListener('beforeunload', () => {
+    if (activeVoiceStream && auth.currentUser) {
+        leaveVoice();
+    }
+});
