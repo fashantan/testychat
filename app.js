@@ -284,3 +284,77 @@ function startVoiceChat() {
         })
         .catch(err => alert("Microphone access denied."));
 }
+// --- PROFILES ---
+let currentProfileUid = null;
+
+async function openProfile(uid) {
+    currentProfileUid = uid;
+    const modal = document.getElementById('profile-modal');
+    const editBtn = document.getElementById('edit-profile-btn');
+    const editSection = document.getElementById('profile-edit-section');
+    const bioText = document.getElementById('profile-bio-text');
+    
+    // Reset the UI states
+    editSection.style.display = 'none';
+    bioText.style.display = 'block';
+    
+    try {
+        const doc = await db.collection('users').doc(uid).get();
+        if (doc.exists) {
+            const data = doc.data();
+            
+            // Populate the card
+            document.getElementById('profile-pfp').src = data.pfpUrl || 'https://via.placeholder.com/150';
+            document.getElementById('profile-display-name').innerText = data.displayName || data.username;
+            document.getElementById('profile-username').innerText = data.username;
+            bioText.innerText = data.bio || "No bio yet.";
+            
+            // Populate the hidden edit fields
+            document.getElementById('edit-display-name').value = data.displayName || '';
+            document.getElementById('edit-pfp-url').value = data.pfpUrl || '';
+            document.getElementById('edit-bio').value = data.bio || '';
+
+            // If it is YOUR profile, show the Edit button
+            if (auth.currentUser && uid === auth.currentUser.uid) {
+                editBtn.style.display = 'block';
+            } else {
+                editBtn.style.display = 'none';
+            }
+            
+            modal.style.display = 'flex';
+        }
+    } catch (error) {
+        console.error("Error loading profile:", error);
+    }
+}
+
+function closeProfile() {
+    document.getElementById('profile-modal').style.display = 'none';
+}
+
+function toggleEditProfile() {
+    document.getElementById('profile-bio-text').style.display = 'none';
+    document.getElementById('edit-profile-btn').style.display = 'none';
+    document.getElementById('profile-edit-section').style.display = 'flex';
+}
+
+async function saveProfile() {
+    if (!auth.currentUser || currentProfileUid !== auth.currentUser.uid) return;
+    
+    const newDisplayName = document.getElementById('edit-display-name').value;
+    const newPfpUrl = document.getElementById('edit-pfp-url').value;
+    const newBio = document.getElementById('edit-bio').value;
+    
+    try {
+        await db.collection('users').doc(auth.currentUser.uid).update({
+            displayName: newDisplayName,
+            pfpUrl: newPfpUrl,
+            bio: newBio
+        });
+        
+        // Reload the profile so you can see your changes instantly
+        openProfile(auth.currentUser.uid);
+    } catch (error) {
+        alert("Error saving profile: " + error.message);
+    }
+}
