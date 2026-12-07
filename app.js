@@ -262,6 +262,8 @@ function switchChannel(channelId) {
 }
 
 function loadMessages() {
+    if (unsubscribeMessages) unsubscribeMessages(); // Stop duplicate listeners
+
     const messagesRef = db.collection('channels').doc(currentChannel).collection('messages');
 
     unsubscribeMessages = messagesRef.orderBy('timestamp').onSnapshot(snapshot => {
@@ -279,9 +281,11 @@ function loadMessages() {
                 msgElement.classList.add('message');
                 const time = data.timestamp ? data.timestamp.toDate().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : '';
                 
-                const name = data.displayName || "Unknown User";
-                const pfp = data.pfpUrl || "https://via.placeholder.com/150";
                 const uid = data.senderId;
+                
+                // --- FEATURE 1: Use live cache so previous messages update instantly! ---
+                const name = usersCache[uid]?.displayName || data.displayName || "Unknown User";
+                const pfp = usersCache[uid]?.pfpUrl || data.pfpUrl || "https://via.placeholder.com/150";
 
                 msgElement.innerHTML = `
                     <img src="${pfp}" class="msg-pfp" onclick="openProfile('${uid}')" title="View Profile">
