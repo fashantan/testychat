@@ -162,10 +162,14 @@
             <!-- Command Autocomplete Popup -->
             <div id="command-suggestions" style="display: none;"></div>
 
+            
             <!-- Message Input -->
             <div class="input-container" id="chat-input-container">
-                <input type="text" id="message-input" placeholder="Message #general (Type / for commands)" autocomplete="off">
-                <button onclick="sendMessage()" id="send-msg-btn">Send</button>
+                <div class="chat-input-wrapper">
+                    <button class="chat-attach-btn" title="Upload a file">+</button>
+                    <input type="text" id="message-input" placeholder="Message #general" autocomplete="off">
+                    <button class="chat-action-icon" onclick="sendMessage()" title="Send">➤</button>
+                </div>
             </div>
         </div>
 
