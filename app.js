@@ -324,7 +324,7 @@ function renderServerBar() {
     container.innerHTML += `
         <div class="server-pill-wrapper ${defaultActive ? 'active' : ''}">
             <div class="server-pill"></div>
-            <div class="server-icon" onclick="switchServer('default')" title="Testy Community">TC</div>
+            <div class="server-icon" onclick="switchServer('default')" title="Constellation Community">CC</div>
         </div>
     `;
 
