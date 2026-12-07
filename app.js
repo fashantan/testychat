@@ -146,8 +146,33 @@ auth.onAuthStateChanged(async (user) => {
         });
 
         // 4. Listen for admin muting
+        // 4. Listen for admin muting
         db.collection('muted').doc(user.email).onSnapshot(doc => {
             isMuted = doc.exists;
+        });
+
+        // 5. NEW: Listen for Direct Messages live
+        db.collection('users').doc(user.uid).collection('dms').onSnapshot(snapshot => {
+            const dmList = document.getElementById('dm-list');
+            if (!dmList) return;
+            dmList.innerHTML = ''; 
+            
+            snapshot.forEach(doc => {
+                const targetUid = doc.id;
+                const dmId = 'dm_' + getDMId(user.uid, targetUid);
+                
+                const targetUser = usersCache[targetUid] || {};
+                const targetName = targetUser.displayName || targetUser.username || "Unknown User";
+                
+                const dmTab = document.createElement('div');
+                dmTab.className = 'channel';
+                dmTab.innerText = `👤 ${targetName}`;
+                dmTab.onclick = () => switchChannel(dmId, `👤 ${targetName}`);
+                
+                if (currentChannel === dmId) dmTab.classList.add('active');
+                
+                dmList.appendChild(dmTab);
+            });
         });
 
         loadOnlineUsers();
