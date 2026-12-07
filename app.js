@@ -282,26 +282,31 @@ function loadMessages() {
                 const time = data.timestamp ? data.timestamp.toDate().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : '';
                 
                 const uid = data.senderId;
+                const safeUid = uid || 'legacy'; // Safety net for old messages without an ID
                 
-                // --- THE FIX: Smart Name Fallbacks ---
-                // 1. Check live cache, then 2. Check saved message name
+                // --- BULLETPROOF NAME RESOLUTION ---
                 let name = usersCache[uid]?.displayName || data.displayName;
                 
-                // 3. If STILL undefined, it's a legacy message! Slice their old email.
-                if (!name && data.sender) {
-                    name = data.sender.split('@')[0];
-                } else if (!name) {
-                    name = "Unknown User"; // Absolute last resort
+                // If it is blank, OR if a past glitch literally saved the word "undefined"
+                if (!name || name === "undefined" || name === "null") {
+                    if (data.sender && typeof data.sender === 'string') {
+                        name = data.sender.split('@')[0];
+                    } else if (data.email && typeof data.email === 'string') {
+                        name = data.email.split('@')[0];
+                    } else if (data.username) {
+                        name = data.username;
+                    } else {
+                        name = "Unknown User";
+                    }
                 }
 
                 const pfp = usersCache[uid]?.pfpUrl || data.pfpUrl || "https://via.placeholder.com/150";
-                const safeUid = uid || 'unknown'; // Prevents errors if clicked
 
                 msgElement.innerHTML = `
-                    <img src="${pfp}" class="msg-pfp" onclick="if('${safeUid}' !== 'unknown') openProfile('${safeUid}')" title="View Profile">
+                    <img src="${pfp}" class="msg-pfp" onclick="openProfile('${safeUid}')" title="View Profile">
                     <div class="msg-content">
                         <div class="msg-header">
-                            <span class="msg-name" onclick="if('${safeUid}' !== 'unknown') openProfile('${safeUid}')" title="View Profile">${name}</span>
+                            <span class="msg-name" onclick="openProfile('${safeUid}')" title="View Profile">${name}</span>
                             <span class="msg-time">${time}</span>
                         </div>
                         <div class="msg-text">${data.text}</div>
