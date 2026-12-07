@@ -19,23 +19,62 @@ let isMuted = false;
 
 // --- AUTHENTICATION ---
 const googleProvider = new firebase.auth.GoogleAuthProvider();
+let currentUserData = null;
+
+function toggleAuth() {
+    const loginBox = document.getElementById('login-box');
+    const signupBox = document.getElementById('signup-box');
+    if (loginBox.style.display === 'none') {
+        loginBox.style.display = 'block';
+        signupBox.style.display = 'none';
+    } else {
+        loginBox.style.display = 'none';
+        signupBox.style.display = 'block';
+    }
+}
 
 function signInWithGoogle() {
     auth.signInWithPopup(googleProvider).catch(err => alert(err.message));
 }
-function signUp() {
-    const email = document.getElementById('email').value;
-    const password = document.getElementById('password').value;
-    auth.createUserWithEmailAndPassword(email, password).catch(error => alert(error.message));
+
+async function signUp() {
+    const username = document.getElementById('signup-username').value.trim().toLowerCase();
+    const email = document.getElementById('signup-email').value;
+    const password = document.getElementById('signup-password').value;
+
+    if (!username || username.includes(' ')) {
+        return alert("Please enter a valid username with no spaces.");
+    }
+
+    try {
+        // Check if username is taken
+        const userCheck = await db.collection('users').where('username', '==', username).get();
+        if (!userCheck.empty) return alert("Username is already taken!");
+
+        const userCred = await auth.createUserWithEmailAndPassword(email, password);
+        
+        // Create full profile in database
+        await db.collection('users').doc(userCred.user.uid).set({
+            email: email,
+            username: username,
+            displayName: username, 
+            pfpUrl: "https://via.placeholder.com/150", 
+            role: ADMIN_EMAILS.includes(email) ? 'admin' : 'member',
+            online: true
+        });
+    } catch (error) {
+        alert(error.message);
+    }
 }
 
 function signIn() {
-    const email = document.getElementById('email').value;
-    const password = document.getElementById('password').value;
+    // Read from the new login-specific text boxes
+    const email = document.getElementById('login-email').value;
+    const password = document.getElementById('login-password').value;
     auth.signInWithEmailAndPassword(email, password).catch(error => alert(error.message));
 }
+
 function signOut() {
-    // Set user as offline before signing out
     if(auth.currentUser) {
         db.collection('users').doc(auth.currentUser.uid).update({ online: false })
           .then(() => auth.signOut());
@@ -43,6 +82,15 @@ function signOut() {
         auth.signOut();
     }
 }
+
+// Ensure user goes offline when tab is closed or refreshed
+window.addEventListener('beforeunload', () => {
+    if (auth.currentUser) {
+        const url = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/users/${auth.currentUser.uid}?updateMask.fieldPaths=online`;
+        const body = JSON.stringify({ fields: { online: { booleanValue: false } } });
+        navigator.sendBeacon(url, body);
+    }
+});
 
 // Track Auth State & Presence
 auth.onAuthStateChanged(async (user) => {
