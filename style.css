@@ -71,9 +71,29 @@ body {
 .input-container button:hover { background-color: #4752c4; }
 /* --- PROFILE MODAL --- */
 .modal { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.7); display: flex; justify-content: center; align-items: center; z-index: 100; }
-.modal-content { background: #313338; width: 340px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); overflow: hidden; position: relative; }
-.close-btn { position: absolute; top: 10px; right: 15px; color: white; font-size: 24px; cursor: pointer; transition: 0.2s; text-shadow: 0 1px 3px rgba(0,0,0,0.5); z-index: 10; }
-.close-btn:hover { color: #dbdee1; }
+.modal-content {
+    background-color: #313338;
+    margin: 10% auto;
+    padding: 30px 20px 20px 20px; /* 30px top padding fixes the cut-off image */
+    border-radius: 8px;
+    width: 350px;
+    position: relative; /* Required for the close button to float correctly */
+    text-align: center; /* Centers the image and text */
+}
+
+.close-btn {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    color: #b9bbbe;
+    font-size: 24px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.close-btn:hover {
+    color: white;
+}
 
 .profile-banner { height: 100px; background-color: #5865f2; }
 .profile-header { padding: 0 20px 10px; text-align: left; }
