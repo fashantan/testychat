@@ -17,6 +17,7 @@ const storage = firebase.storage();
 const ADMIN_EMAILS = ["fashantan18@gmail.com", "ffeisalahmad33@iskl.edu.my"];
 let isMuted = false;
 let currentUserData = null;
+let usersCache = {};
 
 // --- AUTHENTICATION ---
 const googleProvider = new firebase.auth.GoogleAuthProvider();
