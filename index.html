@@ -37,6 +37,7 @@
     <!-- Main Chat App -->
     <div id="app-container" style="display: none;">
         <!-- Sidebar -->
+        <!-- Sidebar -->
         <div id="sidebar">
             <!-- Channels Section -->
             <div id="channel-list">
@@ -47,20 +48,15 @@
             
                 <h3 style="margin-top: 20px;">Voice Channels</h3>
                 <div class="channel voice-channel" onclick="toggleVoice()">🔊 Lounge</div>
-                <!-- This is where avatars of people in the voice channel will appear -->
                 <div id="voice-users-list" style="padding-left: 20px; display: flex; flex-direction: column; gap: 8px; margin-top: 5px;"></div>
-                <h3 style="margin-top: 20px;">Voice Channels</h3>
-                    <div class="channel voice-channel" onclick="toggleVoice()">🔊 Lounge</div>
-                    <div id="voice-users-list" style="padding-left: 20px; display: flex; flex-direction: column; gap: 8px; margin-top: 5px;"></div>
-                
-                    <!-- NEW: Direct Messages Section -->
-                    <h3 style="margin-top: 20px;">Direct Messages</h3>
-                    <div id="dm-list"></div>
-                </div>
+
+                <!-- Direct Messages Section -->
+                <h3 style="margin-top: 20px;">Direct Messages</h3>
+                <div id="dm-list"></div>
             </div>
 
             <!-- Online Users Section -->
-            <h3>Online Users</h3>
+            <h3 style="margin-top: 10px;">Online Users</h3>
             <div id="online-users-list"></div>
             
             <div class="sidebar-footer">
