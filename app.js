@@ -193,15 +193,34 @@ function sendSystemMessage(text) {
     });
 }
 
+let currentChannel = 'general';
+let unsubscribeMessages = null;
+
+function switchChannel(channelId) {
+    currentChannel = channelId;
+    document.querySelector('#chat-header h2').innerText = `# ${channelId}`;
+
+    // Highlight the active channel in the sidebar
+    document.querySelectorAll('.channel').forEach(el => {
+        el.classList.toggle('active', el.innerText === `# ${channelId}`);
+    });
+
+    // Stop listening to the old channel and load the new one
+    if (unsubscribeMessages) unsubscribeMessages();
+    loadMessages();
+}
+
 function loadMessages() {
-    db.collection('messages').orderBy('timestamp').onSnapshot(snapshot => {
+    const messagesRef = db.collection('channels').doc(currentChannel).collection('messages');
+
+    unsubscribeMessages = messagesRef.orderBy('timestamp').onSnapshot(snapshot => {
         const messagesDiv = document.getElementById('messages');
         messagesDiv.innerHTML = '';
-        
+
         snapshot.forEach(doc => {
             const data = doc.data();
             const msgElement = document.createElement('div');
-            
+
             if (data.isSystem) {
                 msgElement.classList.add('sys-message');
                 msgElement.innerText = data.text;
@@ -209,29 +228,23 @@ function loadMessages() {
                 msgElement.classList.add('message');
                 const name = data.sender.split('@')[0];
                 const time = data.timestamp ? data.timestamp.toDate().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : '';
-                
-                let content = `
+
+                msgElement.innerHTML = `
                     <div class="msg-header">
                         <span class="msg-name">${name}</span>
                         <span class="msg-time">${time}</span>
                     </div>
                     <div class="msg-text">${data.text}</div>
                 `;
-                
-                if (data.imageUrl) {
-                    content += `<img src="${data.imageUrl}" class="msg-image" onclick="window.open('${data.imageUrl}', '_blank')">`;
-                }
-                
-                msgElement.innerHTML = content;
-                
-                // Add basic reaction functionality on click
+
+                // Double-click to react inside the current channel
                 msgElement.ondblclick = () => {
                     const currentReaction = data.reaction || '';
-                    db.collection('messages').doc(doc.id).update({
+                    messagesRef.doc(doc.id).update({
                         reaction: currentReaction ? '' : '❤️'
                     });
                 };
-                
+
                 if (data.reaction) {
                     const reactElement = document.createElement('span');
                     reactElement.innerText = data.reaction;
@@ -243,7 +256,6 @@ function loadMessages() {
         messagesDiv.scrollTop = messagesDiv.scrollHeight;
     });
 }
-
 function loadOnlineUsers() {
     db.collection('users').where('online', '==', true).onSnapshot(snapshot => {
         const listDiv = document.getElementById('online-users-list');
