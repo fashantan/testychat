@@ -303,13 +303,23 @@ function loadMessages() {
                 const pfp = usersCache[uid]?.pfpUrl || data.pfpUrl || "https://via.placeholder.com/150";
 
                 msgElement.innerHTML = `
-                    <img src="${pfp}" class="msg-pfp" onclick="openProfile('${safeUid}')" title="View Profile">
-                    <div class="msg-content">
+                    <img src="${pfp}" class="msg-pfp" onclick="if('${safeUid}' !== 'legacy') openProfile('${safeUid}')" title="View Profile">
+                    <div class="msg-content" style="width: 100%;">
                         <div class="msg-header">
-                            <span class="msg-name" onclick="openProfile('${safeUid}')" title="View Profile">${name}</span>
+                            <span class="msg-name" onclick="if('${safeUid}' !== 'legacy') openProfile('${safeUid}')" title="View Profile">${name}</span>
                             <span class="msg-time">${time}</span>
                         </div>
                         <div class="msg-text">${data.text}</div>
+                    </div>
+                    
+                    <!-- 3-Dot Menu -->
+                    <div class="msg-actions" onclick="toggleMsgMenu(event, '${doc.id}')">
+                        ⋮
+                        <div class="msg-dropdown" id="dropdown-${doc.id}">
+                            <div class="msg-dropdown-item" onclick="replyToMessage('${doc.id}', '${name}')">Reply</div>
+                            <div class="msg-dropdown-item" onclick="forwardMessage('${doc.id}')">Forward</div>
+                            <div class="msg-dropdown-item" onclick="showMoreReactions('${doc.id}')">More Reactions...</div>
+                        </div>
                     </div>
                 `;
 
